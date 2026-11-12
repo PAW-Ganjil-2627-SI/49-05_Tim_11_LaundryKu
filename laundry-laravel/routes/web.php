@@ -1,31 +1,46 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use App\Http\Controllers\BiodataController;
 use App\Http\Controllers\AuthController;
 
-Route::get('/', function () {
-    return view('welcome');
+// Publik: Boleh dibuka tanpa login
+Route::get('/daftar-biodata', [BiodataController::class, 'daftar'])->name('biodata.daftar');
+
+// Gate: Halaman form tambah data hanya untuk admin
+Route::get('/', [BiodataController::class, 'index'])
+    ->middleware('auth')
+    ->can('kelola-rekap')
+    ->name('home');
+
+Route::post('/biodata', [BiodataController::class, 'store'])
+    ->middleware('auth')
+    ->can('kelola-rekap')
+    ->name('biodata.store');
+
+// Hanya untuk yang BELUM login
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
 });
 
-Route::get('/test-koneksi', function () {
-    try {
-        DB::connection()->getPdo();
-        return "DB berhasil connect";
-    } catch (\Exception $e){
-        return "DB gagal connect: " .  $e->getMessage();
-    }
+// Hanya untuk yang SUDAH login
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-})->withoutMiddleware('web');
+    // Dibatasi peran & Policy
+    Route::middleware('role:admin,kasir')->group(function () {
+        Route::get('/biodata/{biodata}/edit', [BiodataController::class, 'edit'])
+            ->name('biodata.edit')
+            ->can('update', 'biodata');
 
-Route::get('/daftar-biodata', [BiodataController::class, 'daftar'])->name('biodata.daftar');
-Route::get('/', [BiodataController::class, 'index'])->name('home');
-Route::post('/biodata', [BiodataController::class, 'store'])->name('biodata.store');
-Route::get('/biodata/{biodata}/edit', [BiodataController::class, 'edit'])->name('biodata.edit');
-Route::put('/biodata/{biodata}', [BiodataController::class, 'update'])->name('biodata.update');
-Route::delete('/biodata/{biodata}', [BiodataController::class, 'destroy'])->name('biodata.destroy');
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+        Route::put('/biodata/{biodata}', [BiodataController::class, 'update'])
+            ->name('biodata.update')
+            ->can('update', 'biodata');
+    });
+
+    Route::delete('/biodata/{biodata}', [BiodataController::class, 'destroy'])
+        ->name('biodata.destroy')
+        ->middleware('role:admin')
+        ->can('delete', 'biodata');
+});

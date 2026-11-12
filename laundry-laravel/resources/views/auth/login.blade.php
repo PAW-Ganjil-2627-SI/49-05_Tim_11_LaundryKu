@@ -15,7 +15,6 @@
                     <div class="card shadow-sm p-4">
                         <h2 class="h4 fw-bold mb-3 border-bottom pb-2">Login Petugas</h2>
 
-                        {{-- Pesan error jika username/password salah --}}
                         @if ($errors->any())
                             <div class="alert alert-danger">{{ $errors->first() }}</div>
                         @endif

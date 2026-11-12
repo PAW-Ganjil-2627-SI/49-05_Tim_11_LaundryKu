@@ -17,5 +17,13 @@ class DatabaseSeeder extends Seeder
                 'role' => 'admin',
             ]
         );
+        
+        User::updateOrCreate(
+            ['username' => 'kasir'],
+            [
+                'password' => 'kasir123',
+                'role' => 'kasir',
+            ]
+        );
     }
 }

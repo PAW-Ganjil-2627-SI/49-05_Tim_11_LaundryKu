@@ -12,8 +12,22 @@
     <main class="table">
         <section class="table_header">
             <h1>List Order Customer</h1>
-            <a href="{{ url('/') }}" class="btn-tambah">+ Tambah Customer</a>
+            <div>
+                @can('kelola-rekap')
+                    <a href="{{ route('home') }}" class="btn-tambah">+ Tambah Customer</a>
+                @endcan
+
+                @auth
+                    <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                        @csrf
+                        <button type="submit" class="btn-tambah">Logout ({{ Auth::user()->username }})</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="btn-tambah">Login</a>
+                @endauth
+            </div>
         </section>
+
         <section class="table_body">
             <table>
                 <thead>
@@ -23,7 +37,9 @@
                         <th>Alamat</th>
                         <th>Nomor Telepon</th>
                         <th>Catatan Khusus</th>
+                        @auth
                         <th style="text-align: center;">Aksi</th>
+                        @endauth
                     </tr>
                 </thead>
                 <tbody>
@@ -34,14 +50,21 @@
                         <td>{{ $item->alamat }}</td>
                         <td>{{ $item->no_telepon }}</td>
                         <td>{{ $item->catatan_khusus ?: '-' }}</td>
+                        @auth
                         <td style="text-align: center; white-space: nowrap;">
-                            <a href="{{ route('biodata.edit', $item->no) }}" class="btn-action btn-edit">Edit</a>
-                            <form action="{{ route('biodata.destroy', $item->no) }}" method="POST" style="display: inline;" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-action btn-delete" style="border: none; cursor: pointer; background: none;">Hapus</button>
-                            </form>
+                            @can('update', $item)
+                                <a href="{{ route('biodata.edit', $item->no) }}" class="btn-action btn-edit">Edit</a>
+                            @endcan
+
+                            @can('delete', $item)
+                                <form action="{{ route('biodata.destroy', $item->no) }}" method="POST" style="display: inline;" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-action btn-delete" style="border: none; cursor: pointer; background: none;">Hapus</button>
+                                </form>
+                            @endcan
                         </td>
+                        @endauth
                     </tr>
                     @empty
                     <tr>
