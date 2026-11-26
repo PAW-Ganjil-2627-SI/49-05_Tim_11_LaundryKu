@@ -3,6 +3,10 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BiodataController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\WilayahLaundryController;
+
+// Wilayah buat POSTMAN
+Route::get('/wilayah-layanan', [WilayahLaundryController::class, 'index'])->name('wilayah.index');
 
 // Publik: Boleh dibuka tanpa login
 Route::get('/daftar-biodata', [BiodataController::class, 'daftar'])->name('biodata.daftar');
