@@ -45,11 +45,13 @@ class CuacaController extends Controller
             }
         }
 
-        return view('cuaca.index', [
-            'lokasi' => $lokasi,
-            'prakiraan' => $prakiraan,
-            'error' => null
-        ]);
+        $error = null;
+        
+        return view('cuaca.index', compact(
+        'lokasi',
+        'prakiraan',
+        'error'
+        ));
     }
 }
 
